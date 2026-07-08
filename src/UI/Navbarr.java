@@ -7,34 +7,27 @@ public class Navbarr extends JPanel {
 
    public Navbarr(ProductFrame parentFrame) {
       setLayout(new BorderLayout());
-      setBackground(new Color(219, 112, 147));
-      setPreferredSize(new Dimension(0, 60));
-      setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
+      setBackground(new Color(70, 70, 90));
+      setPreferredSize(new Dimension(0, 50));
+      setBorder(BorderFactory.createEmptyBorder(0, 15, 0, 15));
 
-      JLabel shopTitle = new JLabel("Skincare Shop Management System");
-      shopTitle.setFont(new Font("Segoe UI", Font.BOLD, 18));
-      shopTitle.setForeground(Color.WHITE);
+      JLabel title = new JLabel("Skincare Shop Management");
+      title.setForeground(Color.WHITE);
 
-      JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 0));
-      rightPanel.setOpaque(false);
+      JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+      right.setOpaque(false);
 
-      String fullName = Auth.currentUserFullName == null ? "User" : Auth.currentUserFullName;
-      JLabel userLabel = new JLabel("Hi, " + fullName);
-      userLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+      String name = Auth.currentUserFullName == null ? "User" : Auth.currentUserFullName;
+      JLabel userLabel = new JLabel("Hi, " + name);
       userLabel.setForeground(Color.WHITE);
 
       JButton logoutButton = new JButton("Logout");
-      logoutButton.setFont(new Font("Segoe UI", Font.BOLD, 12));
-      logoutButton.setBackground(Color.WHITE);
-      logoutButton.setForeground(new Color(219, 112, 147));
-      logoutButton.setFocusPainted(false);
-      logoutButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
       logoutButton.addActionListener(e -> parentFrame.handleLogout());
 
-      rightPanel.add(userLabel);
-      rightPanel.add(logoutButton);
+      right.add(userLabel);
+      right.add(logoutButton);
 
-      add(shopTitle, BorderLayout.WEST);
-      add(rightPanel, BorderLayout.EAST);
+      add(title, BorderLayout.WEST);
+      add(right, BorderLayout.EAST);
    }
 }
