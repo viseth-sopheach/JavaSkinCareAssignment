@@ -23,20 +23,23 @@ public class ProductFrame extends JFrame {
    private DefaultTableModel tableModel;
    private TableRowSorter<DefaultTableModel> rowSorter;
 
-   //  Form fields 
+   //  Product form fields
    private JTextField productNameField;
    private JTextField brandField;
-   private JTextField categoryField;
    private JTextField priceField;
    private JTextField quantityField;
-   private JTextArea descriptionArea;
    private JTextField searchField;
+
+   //  Users table (admin)
+   private JTable usersTable;
+   private DefaultTableModel usersTableModel;
 
    // Currently selected product id (for Update / Delete). -1 = none selected.
    private int selectedProductId = -1;
 
    private static final String CARD_DASHBOARD = "dashboard";
    private static final String CARD_PRODUCTS = "products";
+   private static final String CARD_USERS = "users";
 
    public ProductFrame() {
       initFrame();
@@ -50,17 +53,18 @@ public class ProductFrame extends JFrame {
       setLocationRelativeTo(null); // center window
       setLayout(new BorderLayout());
 
-      //  Navbar (top) 
+      //  Navbar (top)
       Navbarr navbar = new Navbarr(this);
       add(navbar, BorderLayout.NORTH);
 
-      //  Sidebar (left) 
+      //  Sidebar (left)
       Sidebar sidebar = new Sidebar(this);
       add(sidebar, BorderLayout.WEST);
 
-      //  Content area (center) 
+      //  Content area (center)
       contentPanel.add(buildDashboardPanel(), CARD_DASHBOARD);
       contentPanel.add(buildProductsPanel(), CARD_PRODUCTS);
+      contentPanel.add(buildUsersPanel(), CARD_USERS);
       add(contentPanel, BorderLayout.CENTER);
 
       cardLayout.show(contentPanel, CARD_PRODUCTS);
@@ -92,11 +96,10 @@ public class ProductFrame extends JFrame {
       panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
       panel.setBackground(Color.WHITE);
 
-      //  Search bar (top) 
+      //  Search bar (top)
       JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
       searchPanel.setBackground(Color.WHITE);
       JLabel searchLabel = new JLabel("Search Product:");
-      searchLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
       searchField = new JTextField(25);
       searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
          public void insertUpdate(javax.swing.event.DocumentEvent e) {
@@ -114,8 +117,8 @@ public class ProductFrame extends JFrame {
       searchPanel.add(searchLabel);
       searchPanel.add(searchField);
 
-      //  Table (center) 
-      String[] columns = {"ID", "Product Name", "Brand", "Category", "Price", "Quantity", "Description"};
+      //  Table (center)
+      String[] columns = {"ID", "Product Name", "Brand", "Price", "Quantity"};
       tableModel = new DefaultTableModel(columns, 0) {
          @Override
          public boolean isCellEditable(int row, int column) {
@@ -123,9 +126,7 @@ public class ProductFrame extends JFrame {
          }
       };
       productTable = new JTable(tableModel);
-      productTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
       productTable.setRowHeight(24);
-      productTable.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
       productTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
       rowSorter = new TableRowSorter<>(tableModel);
@@ -145,7 +146,7 @@ public class ProductFrame extends JFrame {
       topPanel.add(searchPanel, BorderLayout.NORTH);
       topPanel.add(tableScrollPane, BorderLayout.CENTER);
 
-      //  Form + buttons (bottom) 
+      //  Form + buttons (bottom)
       JPanel formPanel = buildFormPanel();
 
       panel.add(topPanel, BorderLayout.CENTER);
@@ -159,44 +160,21 @@ public class ProductFrame extends JFrame {
       outerPanel.setBackground(Color.WHITE);
       outerPanel.setBorder(BorderFactory.createTitledBorder("Product Details"));
 
-      //  Text fields, arranged with GridLayout 
-      JPanel fieldsPanel = new JPanel(new GridLayout(2, 3, 10, 8));
+      //  Text fields, arranged with GridLayout
+      JPanel fieldsPanel = new JPanel(new GridLayout(2, 2, 10, 8));
       fieldsPanel.setBackground(Color.WHITE);
-
-      Font labelFont = new Font("Segoe UI", Font.PLAIN, 12);
-      Font fieldFont = new Font("Segoe UI", Font.PLAIN, 13);
 
       productNameField = new JTextField();
       brandField = new JTextField();
-      categoryField = new JTextField();
       priceField = new JTextField();
       quantityField = new JTextField();
-      descriptionArea = new JTextArea(2, 20);
-      descriptionArea.setLineWrap(true);
-      descriptionArea.setWrapStyleWord(true);
 
-      productNameField.setFont(fieldFont);
-      brandField.setFont(fieldFont);
-      categoryField.setFont(fieldFont);
-      priceField.setFont(fieldFont);
-      quantityField.setFont(fieldFont);
-      descriptionArea.setFont(fieldFont);
+      fieldsPanel.add(labeledField("Product Name", productNameField));
+      fieldsPanel.add(labeledField("Brand", brandField));
+      fieldsPanel.add(labeledField("Price", priceField));
+      fieldsPanel.add(labeledField("Quantity", quantityField));
 
-      fieldsPanel.add(labeledField("Product Name", productNameField, labelFont));
-      fieldsPanel.add(labeledField("Brand", brandField, labelFont));
-      fieldsPanel.add(labeledField("Category", categoryField, labelFont));
-      fieldsPanel.add(labeledField("Price", priceField, labelFont));
-      fieldsPanel.add(labeledField("Quantity", quantityField, labelFont));
-
-      JPanel descPanel = new JPanel(new BorderLayout());
-      descPanel.setBackground(Color.WHITE);
-      JLabel descLabel = new JLabel("Description");
-      descLabel.setFont(labelFont);
-      descPanel.add(descLabel, BorderLayout.NORTH);
-      descPanel.add(new JScrollPane(descriptionArea), BorderLayout.CENTER);
-      fieldsPanel.add(descPanel);
-
-      //  Buttons 
+      //  Buttons
       JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 8));
       buttonPanel.setBackground(Color.WHITE);
 
@@ -230,12 +208,10 @@ public class ProductFrame extends JFrame {
       return outerPanel;
    }
 
-   private JPanel labeledField(String labelText, JComponent field, Font labelFont) {
+   private JPanel labeledField(String labelText, JComponent field) {
       JPanel panel = new JPanel(new BorderLayout());
       panel.setBackground(Color.WHITE);
-      JLabel label = new JLabel(labelText);
-      label.setFont(labelFont);
-      panel.add(label, BorderLayout.NORTH);
+      panel.add(new JLabel(labelText), BorderLayout.NORTH);
       panel.add(field, BorderLayout.CENTER);
       return panel;
    }
@@ -243,31 +219,28 @@ public class ProductFrame extends JFrame {
    private void styleActionButton(JButton button, Color bg) {
       button.setFont(new Font("Segoe UI", Font.BOLD, 12));
       button.setBackground(bg);
-      button.setForeground(Color.WHITE);
+      button.setForeground(Color.BLACK);
       button.setFocusPainted(false);
       button.setPreferredSize(new Dimension(100, 32));
       button.setCursor(new Cursor(Cursor.HAND_CURSOR));
    }
 
 
-   // CRUD OPERATIONS
+   // PRODUCT CRUD OPERATIONS
 
 
    private void handleAdd(ActionEvent e) {
       if (!validateForm()) return;
 
-      String sql = "INSERT INTO products (product_name, brand, category, price, quantity, description) "
-              + "VALUES (?, ?, ?, ?, ?, ?)";
+      String sql = "INSERT INTO products (product_name, brand, price, quantity) VALUES (?, ?, ?, ?)";
 
       try (Connection conn = DBConnection.getConnection();
            PreparedStatement stmt = conn.prepareStatement(sql)) {
 
          stmt.setString(1, productNameField.getText().trim());
          stmt.setString(2, brandField.getText().trim());
-         stmt.setString(3, categoryField.getText().trim());
-         stmt.setDouble(4, Double.parseDouble(priceField.getText().trim()));
-         stmt.setInt(5, Integer.parseInt(quantityField.getText().trim()));
-         stmt.setString(6, descriptionArea.getText().trim());
+         stmt.setDouble(3, Double.parseDouble(priceField.getText().trim()));
+         stmt.setInt(4, Integer.parseInt(quantityField.getText().trim()));
 
          int rows = stmt.executeUpdate();
          if (rows > 0) {
@@ -288,9 +261,6 @@ public class ProductFrame extends JFrame {
       }
    }
 
-   /**
-    * UPDATE: Update the currently selected product.
-    */
    private void handleUpdate(ActionEvent e) {
       if (selectedProductId == -1) {
          JOptionPane.showMessageDialog(this,
@@ -300,19 +270,16 @@ public class ProductFrame extends JFrame {
       }
       if (!validateForm()) return;
 
-      String sql = "UPDATE products SET product_name = ?, brand = ?, category = ?, "
-              + "price = ?, quantity = ?, description = ? WHERE id = ?";
+      String sql = "UPDATE products SET product_name = ?, brand = ?, price = ?, quantity = ? WHERE id = ?";
 
       try (Connection conn = DBConnection.getConnection();
            PreparedStatement stmt = conn.prepareStatement(sql)) {
 
          stmt.setString(1, productNameField.getText().trim());
          stmt.setString(2, brandField.getText().trim());
-         stmt.setString(3, categoryField.getText().trim());
-         stmt.setDouble(4, Double.parseDouble(priceField.getText().trim()));
-         stmt.setInt(5, Integer.parseInt(quantityField.getText().trim()));
-         stmt.setString(6, descriptionArea.getText().trim());
-         stmt.setInt(7, selectedProductId);
+         stmt.setDouble(3, Double.parseDouble(priceField.getText().trim()));
+         stmt.setInt(4, Integer.parseInt(quantityField.getText().trim()));
+         stmt.setInt(5, selectedProductId);
 
          int rows = stmt.executeUpdate();
          if (rows > 0) {
@@ -333,9 +300,6 @@ public class ProductFrame extends JFrame {
       }
    }
 
-   /**
-    * DELETE: Remove the currently selected product after confirmation.
-    */
    private void handleDelete(ActionEvent e) {
       if (selectedProductId == -1) {
          JOptionPane.showMessageDialog(this,
@@ -372,14 +336,10 @@ public class ProductFrame extends JFrame {
       }
    }
 
-   /**
-    * READ: Load all products from the database into the JTable.
-    */
    private void loadProducts() {
       tableModel.setRowCount(0); // clear existing rows
 
-      String sql = "SELECT id, product_name, brand, category, price, quantity, description "
-              + "FROM products ORDER BY id ASC";
+      String sql = "SELECT id, product_name, brand, price, quantity FROM products ORDER BY id ASC";
 
       try (Connection conn = DBConnection.getConnection();
            PreparedStatement stmt = conn.prepareStatement(sql);
@@ -390,10 +350,8 @@ public class ProductFrame extends JFrame {
                     rs.getInt("id"),
                     rs.getString("product_name"),
                     rs.getString("brand"),
-                    rs.getString("category"),
                     rs.getDouble("price"),
-                    rs.getInt("quantity"),
-                    rs.getString("description")
+                    rs.getInt("quantity")
             };
             tableModel.addRow(row);
          }
@@ -407,12 +365,9 @@ public class ProductFrame extends JFrame {
    }
 
 
-   // HELPERS
+   // PRODUCT HELPERS
 
 
-   /**
-    * Fills the form fields from the row currently selected in the JTable.
-    */
    private void populateFormFromSelectedRow() {
       int viewRow = productTable.getSelectedRow();
       if (viewRow == -1) return;
@@ -421,37 +376,26 @@ public class ProductFrame extends JFrame {
       selectedProductId = (int) tableModel.getValueAt(modelRow, 0);
       productNameField.setText(String.valueOf(tableModel.getValueAt(modelRow, 1)));
       brandField.setText(String.valueOf(tableModel.getValueAt(modelRow, 2)));
-      categoryField.setText(String.valueOf(tableModel.getValueAt(modelRow, 3)));
-      priceField.setText(String.valueOf(tableModel.getValueAt(modelRow, 4)));
-      quantityField.setText(String.valueOf(tableModel.getValueAt(modelRow, 5)));
-      descriptionArea.setText(String.valueOf(tableModel.getValueAt(modelRow, 6)));
+      priceField.setText(String.valueOf(tableModel.getValueAt(modelRow, 3)));
+      quantityField.setText(String.valueOf(tableModel.getValueAt(modelRow, 4)));
    }
 
-   /**
-    * Clears the form fields and deselects any table row.
-    */
    private void clearForm() {
       selectedProductId = -1;
       productNameField.setText("");
       brandField.setText("");
-      categoryField.setText("");
       priceField.setText("");
       quantityField.setText("");
-      descriptionArea.setText("");
       productTable.clearSelection();
    }
 
-   /**
-    * Validates the product form before Add/Update.
-    */
    private boolean validateForm() {
       if (productNameField.getText().trim().isEmpty()
               || brandField.getText().trim().isEmpty()
-              || categoryField.getText().trim().isEmpty()
               || priceField.getText().trim().isEmpty()
               || quantityField.getText().trim().isEmpty()) {
          JOptionPane.showMessageDialog(this,
-                 "Please fill in all required fields (Description is optional).",
+                 "Please fill in all fields.",
                  "Validation Error", JOptionPane.WARNING_MESSAGE);
          return false;
       }
@@ -467,9 +411,6 @@ public class ProductFrame extends JFrame {
       return true;
    }
 
-   /**
-    * BONUS: Live search filter by product name as the user types.
-    */
    private void filterTable() {
       String text = searchField.getText().trim();
       if (text.isEmpty()) {
@@ -477,6 +418,108 @@ public class ProductFrame extends JFrame {
       } else {
          // Column index 1 = Product Name; case-insensitive regex filter
          rowSorter.setRowFilter(RowFilter.regexFilter("(?i)" + java.util.regex.Pattern.quote(text), 1));
+      }
+   }
+
+
+   // MANAGE USERS PANEL (admin only)
+
+
+   private JPanel buildUsersPanel() {
+      JPanel panel = new JPanel(new BorderLayout(10, 10));
+      panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+      panel.setBackground(Color.WHITE);
+
+      String[] columns = {"ID", "Full Name", "Email", "Role"};
+      usersTableModel = new DefaultTableModel(columns, 0) {
+         @Override
+         public boolean isCellEditable(int row, int column) {
+            return column == 3; // only Role is editable inline
+         }
+      };
+      usersTable = new JTable(usersTableModel);
+      usersTable.setRowHeight(24);
+
+      JComboBox<String> roleCombo = new JComboBox<>(new String[]{"admin", "user"});
+      usersTable.getColumnModel().getColumn(3).setCellEditor(new DefaultCellEditor(roleCombo));
+
+      JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 8));
+      buttonPanel.setBackground(Color.WHITE);
+
+      JButton saveButton = new JButton("Save Role");
+      JButton deleteButton = new JButton("Delete User");
+      JButton refreshButton = new JButton("Refresh");
+
+      saveButton.setForeground(Color.BLACK);
+      deleteButton.setForeground(Color.BLACK);
+      refreshButton.setForeground(Color.BLACK);
+
+      saveButton.addActionListener(e -> handleSaveUserRole());
+      deleteButton.addActionListener(e -> handleDeleteUser());
+      refreshButton.addActionListener(e -> loadUsers());
+
+      buttonPanel.add(saveButton);
+      buttonPanel.add(deleteButton);
+      buttonPanel.add(refreshButton);
+
+      panel.add(new JScrollPane(usersTable), BorderLayout.CENTER);
+      panel.add(buttonPanel, BorderLayout.SOUTH);
+
+      return panel;
+   }
+
+   private void loadUsers() {
+      usersTableModel.setRowCount(0);
+      for (Object[] row : Auth.getAllUsers()) {
+         usersTableModel.addRow(row);
+      }
+   }
+
+   private void handleSaveUserRole() {
+      int row = usersTable.getSelectedRow();
+      if (row == -1) {
+         JOptionPane.showMessageDialog(this,
+                 "Select a user first.", "No Selection", JOptionPane.WARNING_MESSAGE);
+         return;
+      }
+      int userId = (int) usersTableModel.getValueAt(row, 0);
+      String role = String.valueOf(usersTableModel.getValueAt(row, 3));
+
+      if (Auth.updateUserRole(userId, role)) {
+         JOptionPane.showMessageDialog(this, "Role updated.");
+      } else {
+         JOptionPane.showMessageDialog(this,
+                 "Failed to update role.", "Database Error", JOptionPane.ERROR_MESSAGE);
+      }
+   }
+
+   private void handleDeleteUser() {
+      int row = usersTable.getSelectedRow();
+      if (row == -1) {
+         JOptionPane.showMessageDialog(this,
+                 "Select a user first.", "No Selection", JOptionPane.WARNING_MESSAGE);
+         return;
+      }
+      int userId = (int) usersTableModel.getValueAt(row, 0);
+
+      if (userId == Auth.currentUserId) {
+         JOptionPane.showMessageDialog(this,
+                 "You cannot delete your own account.", "Not Allowed", JOptionPane.WARNING_MESSAGE);
+         return;
+      }
+
+      int confirm = JOptionPane.showConfirmDialog(this,
+              "Are you sure you want to delete this user?",
+              "Confirm Delete", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+
+      if (confirm != JOptionPane.YES_OPTION) return;
+
+      if (Auth.deleteUser(userId)) {
+         JOptionPane.showMessageDialog(this, "User deleted.");
+         loadUsers();
+      } else {
+         JOptionPane.showMessageDialog(this,
+                 "Failed to delete user.", "Database Error", JOptionPane.ERROR_MESSAGE);
       }
    }
 
@@ -490,6 +533,11 @@ public class ProductFrame extends JFrame {
 
    public void showProductsPanel() {
       cardLayout.show(contentPanel, CARD_PRODUCTS);
+   }
+
+   public void showUsersPanel() {
+      loadUsers();
+      cardLayout.show(contentPanel, CARD_USERS);
    }
 
    /**

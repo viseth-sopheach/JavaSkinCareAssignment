@@ -37,7 +37,8 @@ public class Login extends JFrame {
       headerPanel.add(titleLabel);
       headerPanel.add(subtitleLabel);
 
-      JPanel formPanel = new JPanel(new GridLayout(4, 1, 4, 6));
+      JPanel formPanel = new JPanel();
+      formPanel.setLayout(new BoxLayout(formPanel, BoxLayout.Y_AXIS));
       formPanel.setBackground(Color.WHITE);
       formPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
 
@@ -63,7 +64,7 @@ public class Login extends JFrame {
       buttonPanel.setBackground(Color.WHITE);
 
       JButton loginButton = new JButton("Login");
-      styleButton(loginButton, new Color(219, 112, 147), Color.WHITE);
+      styleButton(loginButton, new Color(219, 112, 147), Color.BLACK);
       loginButton.addActionListener(this::handleLogin);
 
       JButton goToRegisterButton = new JButton("Don't have an account? Register");
